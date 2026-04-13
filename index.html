@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>VILLAIN ARC</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060606;
+  --bg2: #0f0f0f;
+  --bg3: #161616;
+  --red: #ff1f1f;
+  --red2: #c40000;
+  --amber: #ffb700;
+  --green: #00ff8c;
+  --blue: #00b4ff;
+  --purple: #e040fb;
+  --muted: #333;
+  --muted2: #222;
+  --text: #eeeeee;
+  --text2: #666;
+  --text3: #444;
+  --border: #1a1a1a;
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; background:var(--bg); }
+body {
+  font-family: 'Space Mono', monospace;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ── NOISE ── */
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:.4;
+}
+
+/* ── HEADER ── */
+.app-header {
+  flex-shrink:0;
+  padding: 16px 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 10;
+}
+.logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 3px;
+  color: #fff;
+  line-height: 1;
+}
+.logo span { color: var(--red); }
+.header-right { display:flex; align-items:center; gap:12px; }
+.streak-pill {
+  display: flex; align-items:center; gap:5px;
+  background: var(--bg3);
+  border: 1px solid var(--muted);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--amber);
+  letter-spacing: 1px;
+}
+.streak-pill .fire { font-size:13px; }
+.date-label {
+  font-size: 9px;
+  color: var(--text2);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-align:right;
+  line-height: 1.6;
+}
+.date-label strong { color: var(--text); display:block; font-size:11px; }
+
+/* ── TABS ── */
+.tabs {
+  flex-shrink:0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  padding: 14px 16px 0;
+  position: relative;
+  z-index: 10;
+}
+.tab {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding: 8px 4px;
+  border: none; background:none; color: var(--text3);
+  cursor:pointer; border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  font-family: 'Space Mono', monospace;
+}
+.tab .tab-icon { font-size: 18px; line-height:1; }
+.tab .tab-label { font-size: 8px; letter-spacing:1px; text-transform:uppercase; }
+.tab.active { color: var(--red); border-bottom-color: var(--red); }
+
+/* ── SCREEN ── */
+.screens { flex:1; overflow:hidden; position:relative; }
+.screen {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding: 16px 16px calc(var(--safe-bottom) + 16px);
+  opacity: 0; pointer-events:none;
+  transform: translateY(12px);
+  transition: opacity 0.2s, transform 0.2s;
+  -webkit-overflow-scrolling: touch;
+}
+.screen.active { opacity:1; pointer-events:auto; transform:translateY(0); }
+
+/* ── SHARED COMPONENTS ── */
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight:800;
+  text-transform: uppercase; letter-spacing:2px;
+  color: var(--text2);
+  margin-bottom: 10px; margin-top: 20px;
+}
+.section-title:first-child { margin-top:4px; }
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+}
+
+/* ── SCREEN 1: TODAY ── */
+.progress-ring-wrap {
+  display:flex; align-items:center; justify-content:space-between;
+  background: var(--bg2); border:1px solid var(--border);
+  border-radius:12px; padding:16px 20px; margin-bottom:16px;
+}
+.ring-info { flex:1; }
+.ring-title { font-family:'Bebas Neue',sans-serif; font-size:32px; color:#fff; line-height:1; }
+.ring-sub { font-size:10px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
+.ring-blocks { font-size:11px; color:var(--amber); margin-top:6px; font-weight:700; }
+.ring-svg { width:72px; height:72px; flex-shrink:0; }
+circle.bg { fill:none; stroke:var(--muted2); stroke-width:6; }
+circle.prog { fill:none; stroke:var(--red); stroke-width:6; stroke-linecap:round;
+  transform:rotate(-90deg); transform-origin:50% 50%;
+  transition: stroke-dashoffset 0.5s ease; }
+.ring-pct { font-family:'Bebas Neue',sans-serif; font-size:18px; fill:#fff; text-anchor:middle; dominant-baseline:middle; }
+
+.block-item {
+  display:flex; align-items:center; gap:12px;
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:10px; padding:13px 14px; margin-bottom:7px;
+  cursor:pointer; transition: all 0.15s; border-left:3px solid transparent;
+  position:relative; overflow:hidden;
+}
+.block-item:active { transform:scale(0.98); }
+.block-item.done { opacity:0.45; }
+.block-item.done .block-name { text-decoration:line-through; }
+.block-item.current { border-left-color:var(--red); background:#130000; }
+.block-item.anchor { border-left-color:var(--red); }
+.block-item.focus { border-left-color:var(--amber); }
+.block-item.rest { border-left-color:var(--green); }
+.block-check {
+  width:22px; height:22px; border-radius:50%;
+  border:2px solid var(--muted);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; font-size:12px; transition:all 0.2s;
+  background:transparent;
+}
+.block-item.done .block-check { background:var(--green); border-color:var(--green); color:#000; }
+.block-item.current .block-check { border-color:var(--red); }
+.block-meta { flex:1; min-width:0; }
+.block-time { font-size:11px; color:var(--text2); letter-spacing:1px; font-family:'Bebas Neue',sans-serif; font-size:14px; }
+.block-name { font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.block-note { font-size:9px; color:var(--text2); margin-top:2px; letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.block-emoji { font-size:20px; flex-shrink:0; }
+.current-badge {
+  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  background:var(--red); color:#000; font-size:7px; letter-spacing:2px;
+  text-transform:uppercase; padding:2px 6px; border-radius:4px; font-weight:700;
+}
+
+/* ── SCREEN 2: FOCUS ── */
+.timer-display {
+  background: var(--bg2); border:1px solid var(--border);
+  border-radius:16px; padding:32px 20px; text-align:center;
+  margin-bottom:14px;
+}
+.timer-mode-tabs {
+  display:flex; gap:8px; justify-content:center; margin-bottom:24px;
+}
+.timer-mode-btn {
+  padding:6px 16px; border-radius:20px; font-size:10px; letter-spacing:2px;
+  text-transform:uppercase; border:1px solid var(--muted); background:none;
+  color:var(--text2); cursor:pointer; font-family:'Space Mono',monospace;
+  transition:all 0.15s;
+}
+.timer-mode-btn.active { background:var(--red); border-color:var(--red); color:#000; font-weight:700; }
+.timer-big {
+  font-family:'Bebas Neue',sans-serif; font-size:88px; color:#fff; line-height:1;
+  letter-spacing:4px;
+}
+.timer-big.running { color:var(--red); }
+.timer-big.break { color:var(--green); }
+.timer-label { font-size:10px; color:var(--text2); letter-spacing:3px; text-transform:uppercase; margin-top:6px; }
+.timer-session { font-size:11px; color:var(--amber); margin-top:10px; font-weight:700; }
+.timer-controls { display:flex; gap:10px; justify-content:center; margin-top:20px; }
+.btn-circle {
+  width:60px; height:60px; border-radius:50%; border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; font-size:22px;
+  transition:all 0.15s; flex-shrink:0;
+}
+.btn-circle:active { transform:scale(0.92); }
+.btn-play { background:var(--red); color:#000; width:72px; height:72px; font-size:26px; }
+.btn-reset { background:var(--bg3); color:var(--text2); border:1px solid var(--muted); }
+.btn-skip { background:var(--bg3); color:var(--text2); border:1px solid var(--muted); }
+.task-select {
+  background:var(--bg3); border:1px solid var(--muted); border-radius:10px;
+  padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; gap:10px;
+  cursor:pointer;
+}
+.task-select-label { font-size:10px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; }
+.task-select-val { font-size:12px; color:var(--text); font-weight:700; margin-top:3px; }
+.sessions-done {
+  display:flex; gap:6px; justify-content:center; margin-top:14px; flex-wrap:wrap;
+}
+.session-dot {
+  width:10px; height:10px; border-radius:50%;
+  background:var(--muted); transition:background 0.3s;
+}
+.session-dot.done { background:var(--red); }
+.focus-stats {
+  display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;
+}
+.focus-stat {
+  background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+  padding:14px; text-align:center;
+}
+.focus-stat-val { font-family:'Bebas Neue',sans-serif; font-size:32px; color:var(--amber); }
+.focus-stat-label { font-size:9px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-top:3px; }
+
+/* ── SCREEN 3: STREAK ── */
+.streak-hero {
+  background: linear-gradient(135deg, #130000, #0a0000);
+  border:1px solid var(--red2); border-radius:14px;
+  padding:24px 20px; text-align:center; margin-bottom:14px;
+}
+.streak-num { font-family:'Bebas Neue',sans-serif; font-size:96px; color:var(--red); line-height:1; }
+.streak-label { font-size:10px; color:var(--text2); letter-spacing:3px; text-transform:uppercase; }
+.streak-max { font-size:11px; color:var(--amber); margin-top:8px; }
+.pillar-streaks { display:grid; gap:8px; }
+.pillar-row {
+  background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px; display:flex; align-items:center; gap:12px;
+}
+.pillar-row-emoji { font-size:22px; flex-shrink:0; }
+.pillar-row-info { flex:1; }
+.pillar-row-name { font-size:12px; font-weight:700; }
+.pillar-row-streak { font-size:10px; color:var(--text2); margin-top:2px; }
+.pillar-row-num { font-family:'Bebas Neue',sans-serif; font-size:28px; line-height:1; }
+.pillar-row-num.fire { color:var(--red); }
+.pillar-row-num.cold { color:var(--muted); }
+.week-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:14px; }
+.week-cell {
+  aspect-ratio:1; border-radius:6px; background:var(--bg3);
+  border:1px solid var(--border); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:2px; cursor:pointer; transition:all 0.15s;
+}
+.week-cell.done { background:#130000; border-color:var(--red2); }
+.week-cell.today { border-color:var(--amber); }
+.week-cell-day { font-size:8px; color:var(--text2); letter-spacing:1px; text-transform:uppercase; }
+.week-cell-dot { width:6px; height:6px; border-radius:50%; background:var(--muted); }
+.week-cell.done .week-cell-dot { background:var(--red); }
+.week-cell.today .week-cell-day { color:var(--amber); }
+
+/* ── SCREEN 4: DIET ── */
+.macro-ring-wrap {
+  background:var(--bg2); border:1px solid var(--border); border-radius:14px;
+  padding:18px 16px; margin-bottom:12px;
+}
+.macro-title-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.macro-main-val { font-family:'Bebas Neue',sans-serif; font-size:42px; color:#fff; line-height:1; }
+.macro-main-label { font-size:10px; color:var(--text2); letter-spacing:2px; }
+.macro-bars { display:grid; gap:10px; }
+.macro-bar-row { display:grid; grid-template-columns:70px 1fr 50px; align-items:center; gap:10px; }
+.macro-bar-label { font-size:10px; color:var(--text2); letter-spacing:1px; }
+.macro-bar-track { height:6px; background:var(--muted2); border-radius:3px; overflow:hidden; }
+.macro-bar-fill { height:100%; border-radius:3px; transition:width 0.5s ease; }
+.macro-bar-val { font-size:10px; text-align:right; font-weight:700; }
+.meal-card {
+  background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px; margin-bottom:8px;
+}
+.meal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.meal-name { font-size:12px; font-weight:700; }
+.meal-kcal { font-size:11px; color:var(--amber); font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:1px; }
+.meal-macros { display:flex; gap:12px; }
+.meal-macro { font-size:9px; color:var(--text2); letter-spacing:1px; }
+.meal-macro span { color:var(--text); font-weight:700; }
+.log-btn {
+  width:100%; padding:14px; background:var(--red); border:none; border-radius:10px;
+  color:#000; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px;
+  cursor:pointer; transition:all 0.15s; margin-top:8px;
+}
+.log-btn:active { transform:scale(0.98); background:var(--red2); }
+.water-row {
+  background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px; display:flex; align-items:center; gap:12px; margin-bottom:8px;
+}
+.water-drops { display:flex; gap:5px; flex:1; flex-wrap:wrap; }
+.drop {
+  width:28px; height:28px; border-radius:50%; border:2px solid var(--muted);
+  background:transparent; display:flex; align-items:center; justify-content:center;
+  font-size:14px; cursor:pointer; transition:all 0.15s;
+}
+.drop.filled { background:#003a5c; border-color:var(--blue); }
+.drop:active { transform:scale(0.9); }
+
+/* ── SCREEN 5: SETTINGS / NOTIFY ── */
+.settings-row {
+  background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px; display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:8px; gap:12px;
+}
+.settings-info .settings-label { font-size:12px; font-weight:700; }
+.settings-info .settings-sub { font-size:10px; color:var(--text2); margin-top:2px; letter-spacing:.5px; }
+.toggle {
+  width:44px; height:24px; border-radius:12px; background:var(--muted);
+  position:relative; cursor:pointer; transition:background 0.2s; flex-shrink:0;
+  border:none;
+}
+.toggle.on { background:var(--red); }
+.toggle::after {
+  content:''; position:absolute; width:18px; height:18px; border-radius:50%;
+  background:#fff; top:3px; left:3px; transition:transform 0.2s;
+}
+.toggle.on::after { transform:translateX(20px); }
+.notif-status {
+  background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+  padding:16px; text-align:center; margin-bottom:14px;
+}
+.notif-status-icon { font-size:32px; margin-bottom:8px; }
+.notif-status-text { font-size:11px; color:var(--text2); line-height:1.7; }
+.notif-status-text strong { color:var(--amber); display:block; font-size:12px; margin-bottom:4px; }
+.btn-full {
+  width:100%; padding:14px; border-radius:10px; border:none;
+  font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px;
+  cursor:pointer; transition:all 0.15s; margin-bottom:8px;
+}
+.btn-full:active { transform:scale(0.98); }
+.btn-primary { background:var(--red); color:#000; }
+.btn-secondary { background:var(--bg3); color:var(--text); border:1px solid var(--muted); }
+.laws-mini { display:grid; gap:6px; margin-top:4px; }
+.law-mini {
+  background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+  padding:10px 14px; display:flex; gap:10px; align-items:baseline; cursor:default;
+}
+.law-mini-num { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--red); opacity:.5; min-width:20px; }
+.law-mini-text { font-size:10px; color:var(--text); line-height:1.6; letter-spacing:.3px; }
+.law-mini-text strong { color:var(--amber); }
+
+/* ── ANIMATIONS ── */
+@keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.15)} 100%{transform:scale(1)} }
+.pop { animation: pop 0.25s ease; }
+@keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.slide-up { animation: slideUp 0.3s ease forwards; }
+
+/* scrollbar */
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-thumb { background:var(--red2); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div>
+    <div class="logo">VILLAIN<span>ARC</span></div>
+  </div>
+  <div class="header-right">
+    <div class="streak-pill">
+      <span class="fire">🔥</span>
+      <span id="headerStreak">0</span>
+    </div>
+    <div class="date-label">
+      <span id="headerDay">VIE</span>
+      <strong id="headerDate">10 ABR</strong>
+    </div>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab active" onclick="switchTab(0)" id="tab0">
+    <span class="tab-icon">📅</span>
+    <span class="tab-label">Hoy</span>
+  </button>
+  <button class="tab" onclick="switchTab(1)" id="tab1">
+    <span class="tab-icon">⚡</span>
+    <span class="tab-label">Focus</span>
+  </button>
+  <button class="tab" onclick="switchTab(2)" id="tab2">
+    <span class="tab-icon">🔥</span>
+    <span class="tab-label">Racha</span>
+  </button>
+  <button class="tab" onclick="switchTab(3)" id="tab3">
+    <span class="tab-icon">🍽️</span>
+    <span class="tab-label">Dieta</span>
+  </button>
+  <button class="tab" onclick="switchTab(4)" id="tab4">
+    <span class="tab-icon">⚙️</span>
+    <span class="tab-label">Config</span>
+  </button>
+</nav>
+
+<!-- SCREENS -->
+<div class="screens">
+
+  <!-- ── SCREEN 0: HOY ── -->
+  <div class="screen active" id="screen0">
+    <!-- Progress ring -->
+    <div class="progress-ring-wrap slide-up">
+      <div class="ring-info">
+        <div class="ring-title" id="progressTitle">0%</div>
+        <div class="ring-sub">bloques completados</div>
+        <div class="ring-blocks" id="progressBlocks">0 / 0</div>
+      </div>
+      <svg class="ring-svg" viewBox="0 0 72 72">
+        <circle class="bg" cx="36" cy="36" r="28"/>
+        <circle class="prog" id="ringCircle" cx="36" cy="36" r="28"
+          stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
+        <text class="ring-pct" id="ringPct" x="36" y="36">0%</text>
+      </svg>
+    </div>
+
+    <div class="section-title">Bloques del día</div>
+    <div id="blockList"></div>
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- ── SCREEN 1: FOCUS ── -->
+  <div class="screen" id="screen1">
+    <div class="timer-display slide-up">
+      <div class="timer-mode-tabs">
+        <button class="timer-mode-btn active" id="modePomodoro" onclick="setTimerMode('pomodoro')">Pomodoro</button>
+        <button class="timer-mode-btn" id="modeShort" onclick="setTimerMode('short')">Descanso</button>
+        <button class="timer-mode-btn" id="modeLong" onclick="setTimerMode('long')">Break largo</button>
+      </div>
+      <div class="timer-big" id="timerDisplay">25:00</div>
+      <div class="timer-label" id="timerLabel">LISTO PARA ATACAR</div>
+      <div class="timer-session" id="timerSessionLabel">Sesión 1 de 4</div>
+      <div class="sessions-done" id="sessionDots"></div>
+      <div class="timer-controls">
+        <button class="btn-circle btn-reset" onclick="resetTimer()">↺</button>
+        <button class="btn-circle btn-play" id="playBtn" onclick="toggleTimer()">▶</button>
+        <button class="btn-circle btn-skip" onclick="skipTimer()">⏭</button>
+      </div>
+    </div>
+
+    <div class="task-select" onclick="cycleTask()">
+      <span style="font-size:20px;">🎯</span>
+      <div>
+        <div class="task-select-label">Bloque activo</div>
+        <div class="task-select-val" id="focusTask">Toca para seleccionar</div>
+      </div>
+    </div>
+
+    <div class="focus-stats">
+      <div class="focus-stat">
+        <div class="focus-stat-val" id="statTodayPomodoros">0</div>
+        <div class="focus-stat-label">Pomodoros hoy</div>
+      </div>
+      <div class="focus-stat">
+        <div class="focus-stat-val" id="statTodayMinutes">0</div>
+        <div class="focus-stat-label">Min. focus hoy</div>
+      </div>
+      <div class="focus-stat">
+        <div class="focus-stat-val" id="statWeekPomodoros">0</div>
+        <div class="focus-stat-label">Esta semana</div>
+      </div>
+      <div class="focus-stat">
+        <div class="focus-stat-val" id="statLongestStreak">0</div>
+        <div class="focus-stat-label">Racha focus</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 2: STREAK ── -->
+  <div class="screen" id="screen2">
+    <div class="streak-hero slide-up">
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-label">días de racha 🔥</div>
+      <div class="streak-max" id="streakMax">Mejor racha: 0 días</div>
+    </div>
+
+    <div class="section-title">Esta semana</div>
+    <div class="week-grid" id="weekGrid"></div>
+
+    <div class="section-title">Pilares</div>
+    <div class="pillar-streaks" id="pillarStreaks"></div>
+
+    <button class="btn-full btn-primary" style="margin-top:14px;" onclick="markTodayDone()">
+      ✓ MARCAR HOY COMO COMPLETADO
+    </button>
+    <button class="btn-full btn-secondary" onclick="resetStreakConfirm()">
+      Resetear racha
+    </button>
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- ── SCREEN 3: DIETA ── -->
+  <div class="screen" id="screen3">
+    <!-- Macros summary -->
+    <div class="macro-ring-wrap slide-up">
+      <div class="macro-title-row">
+        <div>
+          <div class="macro-main-val" id="kcalConsumed">0</div>
+          <div class="macro-main-label">/ <span id="kcalGoal">2200</span> kcal</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10px;color:var(--text2);letter-spacing:2px;">RESTANTES</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--amber);" id="kcalLeft">2200</div>
+        </div>
+      </div>
+      <div class="macro-bars">
+        <div class="macro-bar-row">
+          <div class="macro-bar-label">Proteína</div>
+          <div class="macro-bar-track"><div class="macro-bar-fill" id="barProt" style="width:0%;background:var(--red);"></div></div>
+          <div class="macro-bar-val" style="color:var(--red);" id="valProt">0/160g</div>
+        </div>
+        <div class="macro-bar-row">
+          <div class="macro-bar-label">Carbos</div>
+          <div class="macro-bar-track"><div class="macro-bar-fill" id="barCarb" style="width:0%;background:var(--amber);"></div></div>
+          <div class="macro-bar-val" style="color:var(--amber);" id="valCarb">0/220g</div>
+        </div>
+        <div class="macro-bar-row">
+          <div class="macro-bar-label">Grasa</div>
+          <div class="macro-bar-track"><div class="macro-bar-fill" id="barFat" style="width:0%;background:var(--blue);"></div></div>
+          <div class="macro-bar-val" style="color:var(--blue);" id="valFat">0/65g</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Water -->
+    <div class="water-row">
+      <span style="font-size:22px;">💧</span>
+      <div class="water-drops" id="waterDrops"></div>
+      <div style="text-align:right;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--blue);" id="waterCount">0</div>
+        <div style="font-size:9px;color:var(--text2);">/ 8 vasos</div>
+      </div>
+    </div>
+
+    <div class="section-title">Comidas del día</div>
+    <div id="mealList"></div>
+
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- ── SCREEN 4: CONFIG ── -->
+  <div class="screen" id="screen4">
+    <div class="notif-status slide-up" id="notifStatus">
+      <div class="notif-status-icon">🔔</div>
+      <div class="notif-status-text">
+        <strong id="notifStatusTitle">Notificaciones</strong>
+        <span id="notifStatusDesc">Activa las notificaciones para recibir avisos de cada bloque del día.</span>
+      </div>
+    </div>
+
+    <button class="btn-full btn-primary" id="notifBtn" onclick="requestNotifications()">ACTIVAR NOTIFICACIONES</button>
+
+    <div class="section-title">Recordatorios activos</div>
+    <div id="notifToggles"></div>
+
+    <div class="section-title">Las leyes del arco</div>
+    <div class="laws-mini" id="lawsList"></div>
+
+    <div class="section-title">Datos</div>
+    <div class="settings-row">
+      <div class="settings-info">
+        <div class="settings-label">Resetear día</div>
+        <div class="settings-sub">Limpia los bloques de hoy</div>
+      </div>
+      <button class="btn-circle btn-reset" style="width:38px;height:38px;font-size:14px;" onclick="resetDay()">↺</button>
+    </div>
+    <div class="settings-row">
+      <div class="settings-info">
+        <div class="settings-label">Borrar todo</div>
+        <div class="settings-sub">Resetea toda la app</div>
+      </div>
+      <button class="btn-circle btn-reset" style="width:38px;height:38px;font-size:14px;color:var(--red);" onclick="hardReset()">✕</button>
+    </div>
+    <div style="height:40px;text-align:center;padding-top:16px;">
+      <span style="font-size:10px;color:var(--text3);letter-spacing:2px;">VILLAIN ARC v1.0 · Kr4k3nEU</span>
+    </div>
+  </div>
+
+</div><!-- /screens -->
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const BLOCKS = [
+  { id:'b0',  time:'05:30', name:'Encendido', note:'Agua, café, ritual de inicio. Sin teléfono.',        emoji:'🔴', type:'anchor' },
+  { id:'b1',  time:'05:45', name:'Deep Work — Hacking',  note:'HTB, maldev, Breaxus R&D, bug bounty',  emoji:'🧠', type:'focus'  },
+  { id:'b2',  time:'08:00', name:'Gym / Entrenamiento',  note:'60-75 min. No negociable.',              emoji:'💪', type:'focus'  },
+  { id:'b3',  time:'09:30', name:'Comida + Ducha',       note:'Primera comida real. Proteína primero.', emoji:'🍳', type:'normal' },
+  { id:'b4',  time:'10:00', name:'Breaxus / Trabajo',    note:'Clientes, coaching, propuestas.',        emoji:'💼', type:'focus'  },
+  { id:'b5',  time:'13:30', name:'Comida + Japonés',     note:'Sin pantallas 20 min. Podcast JP.',      emoji:'🍱', type:'normal' },
+  { id:'b6',  time:'15:00', name:'Bug Bounty / Kr4k3nEU',note:'Recon, writeups, guiones YouTube.',      emoji:'🎯', type:'focus'  },
+  { id:'b7',  time:'17:00', name:'Japonés — N3',         note:'Anki + gramática. 45 min.',              emoji:'🇯🇵', type:'normal' },
+  { id:'b8',  time:'18:00', name:'Tiempo libre',         note:'Genshin, música. Máx 90 min.',           emoji:'🎮', type:'normal' },
+  { id:'b9',  time:'19:30', name:'Cena + Bajada',        note:'Cena ligera. Sin trabajo.',              emoji:'🍽️', type:'normal' },
+  { id:'b10', time:'21:00', name:'Wind-down',            note:'Luz tenue. Sin redes. Lectura.',         emoji:'🌙', type:'rest'   },
+  { id:'b11', time:'22:00', name:'APAGADO — Cama',       note:'Sin excepciones L-J.',                   emoji:'⚫', type:'anchor' },
+];
+
+const MEALS = [
+  { name:'Desayuno',   emoji:'☀️',  kcal:350, prot:25, carb:35, fat:8  },
+  { name:'Post-Gym',   emoji:'💪',  kcal:550, prot:50, carb:60, fat:10 },
+  { name:'Comida',     emoji:'🍱',  kcal:700, prot:50, carb:75, fat:20 },
+  { name:'Cena',       emoji:'🌙',  kcal:400, prot:35, carb:30, fat:12 },
+];
+
+const PILLARS = [
+  { id:'hacking',  name:'Hacking',    emoji:'🧠', color:'var(--red)' },
+  { id:'breaxus',  name:'Breaxus',    emoji:'💼', color:'var(--amber)' },
+  { id:'gym',      name:'Gym',        emoji:'💪', color:'var(--green)' },
+  { id:'kr4k3n',   name:'Kr4k3nEU',   emoji:'🎬', color:'var(--purple)' },
+  { id:'japanese', name:'Japonés',    emoji:'🇯🇵', color:'var(--blue)' },
+];
+
+const LAWS = [
+  { num:'I',   text:'<strong>El teléfono no existe hasta las 08:00.</strong> La primera hora define las siguientes 15.' },
+  { num:'II',  text:'<strong>Un día roto no rompe el arco.</strong> Lo que rompe el arco es perderte 3 días seguidos.' },
+  { num:'III', text:'<strong>Cama a las 22:00 de L a J.</strong> El hacking malo sale de no dormir.' },
+  { num:'IV',  text:'<strong>Cada pilar necesita output semanal medible.</strong> Outputs, no intenciones.' },
+  { num:'V',   text:'<strong>El prime no fue un pico.</strong> Fue un sistema. Ya sabes cómo construirlo.' },
+];
+
+const NOTIF_REMINDERS = [
+  { id:'n0',  time:'05:25', label:'Despertar — Villain Arc', default:true  },
+  { id:'n1',  time:'05:45', label:'Bloque Deep Work',        default:true  },
+  { id:'n2',  time:'08:00', label:'Gym time 💪',             default:true  },
+  { id:'n3',  time:'10:00', label:'Breaxus / Trabajo',       default:false },
+  { id:'n4',  time:'15:00', label:'Bug Bounty / Kr4k3nEU',   default:false },
+  { id:'n5',  time:'17:00', label:'Japonés — N3',            default:true  },
+  { id:'n6',  time:'21:00', label:'Wind-down — Cierra todo', default:true  },
+  { id:'n7',  time:'22:00', label:'APAGADO — Cama ya',       default:true  },
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('villainArcState')) || {}; } catch(e) { return {}; }
+}
+function saveState(s) { localStorage.setItem('villainArcState', JSON.stringify(s)); }
+
+let state = loadState();
+const todayKey = new Date().toISOString().slice(0,10);
+
+// Init today
+if (!state.days) state.days = {};
+if (!state.days[todayKey]) state.days[todayKey] = { blocks:{}, meals:{}, water:0 };
+if (!state.streak) state.streak = { count:0, max:0, lastDate:null, pillarDays:{} };
+if (!state.focus) state.focus = { todayPomodoros:0, todayMinutes:0, weekPomodoros:0, date: todayKey };
+if (!state.notifs) state.notifs = {};
+if (!state.pillars) state.pillars = {};
+
+// Reset focus if new day
+if (state.focus.date !== todayKey) {
+  state.focus = { todayPomodoros:0, todayMinutes:0, weekPomodoros: state.focus.weekPomodoros||0, date: todayKey };
+}
+
+NOTIF_REMINDERS.forEach(n => { if (state.notifs[n.id] === undefined) state.notifs[n.id] = n.default; });
+saveState(state);
+
+// ═══════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════
+let currentTab = 0;
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('active', j===i));
+  document.querySelectorAll('.screen').forEach((s,j) => s.classList.toggle('active', j===i));
+  currentTab = i;
+  if (i===0) renderToday();
+  if (i===2) renderStreak();
+  if (i===3) renderDiet();
+  if (i===4) renderSettings();
+}
+
+// ═══════════════════════════════════════════════
+// HEADER
+// ═══════════════════════════════════════════════
+function initHeader() {
+  const now = new Date();
+  const days = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
+  const months = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+  document.getElementById('headerDay').textContent = days[now.getDay()];
+  document.getElementById('headerDate').textContent = `${now.getDate()} ${months[now.getMonth()]}`;
+  document.getElementById('headerStreak').textContent = state.streak.count;
+}
+
+// ═══════════════════════════════════════════════
+// SCREEN 0: TODAY
+// ═══════════════════════════════════════════════
+function getCurrentBlock() {
+  const now = new Date();
+  const cur = now.getHours()*60 + now.getMinutes();
+  let current = -1;
+  BLOCKS.forEach((b,i) => {
+    const [h,m] = b.time.split(':').map(Number);
+    if (h*60+m <= cur) current = i;
+  });
+  return current;
+}
+
+function renderToday() {
+  const day = state.days[todayKey];
+  const done = Object.values(day.blocks).filter(Boolean).length;
+  const total = BLOCKS.length;
+  const pct = total > 0 ? Math.round(done/total*100) : 0;
+  const currentIdx = getCurrentBlock();
+
+  // Ring
+  document.getElementById('progressTitle').textContent = pct + '%';
+  document.getElementById('progressBlocks').textContent = `${done} / ${total} bloques`;
+  const circ = 175.93;
+  const offset = circ - (circ * pct / 100);
+  document.getElementById('ringCircle').style.strokeDashoffset = offset;
+  document.getElementById('ringPct').textContent = pct + '%';
+
+  // List
+  const list = document.getElementById('blockList');
+  list.innerHTML = '';
+  BLOCKS.forEach((b,i) => {
+    const isDone = !!day.blocks[b.id];
+    const isCurrent = i === currentIdx && !isDone;
+    const el = document.createElement('div');
+    el.className = `block-item ${b.type} ${isDone ? 'done' : ''} ${isCurrent ? 'current' : ''}`;
+    el.innerHTML = `
+      <div class="block-check">${isDone ? '✓' : ''}</div>
+      <div class="block-emoji">${b.emoji}</div>
+      <div class="block-meta">
+        <div class="block-time">${b.time}</div>
+        <div class="block-name">${b.name}</div>
+        <div class="block-note">${b.note}</div>
+      </div>
+      ${isCurrent ? '<div class="current-badge">AHORA</div>' : ''}
+    `;
+    el.addEventListener('click', () => toggleBlock(b.id));
+    list.appendChild(el);
+  });
+}
+
+function toggleBlock(id) {
+  const day = state.days[todayKey];
+  day.blocks[id] = !day.blocks[id];
+  saveState(state);
+  renderToday();
+  const el = document.querySelector(`[data-id="${id}"]`);
+  if (el) el.classList.add('pop');
+}
+
+// ═══════════════════════════════════════════════
+// SCREEN 1: FOCUS TIMER
+// ═══════════════════════════════════════════════
+const TIMER_MODES = { pomodoro: 25*60, short: 5*60, long: 15*60 };
+let timerMode = 'pomodoro';
+let timerLeft = TIMER_MODES.pomodoro;
+let timerRunning = false;
+let timerInterval = null;
+let timerSession = 1;
+let currentTaskIdx = 0;
+
+function setTimerMode(mode) {
+  if (timerRunning) return;
+  timerMode = mode;
+  timerLeft = TIMER_MODES[mode];
+  document.querySelectorAll('.timer-mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mode' + mode.charAt(0).toUpperCase() + mode.slice(1)).classList.add('active');
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerLeft/60).toString().padStart(2,'0');
+  const s = (timerLeft%60).toString().padStart(2,'0');
+  const disp = document.getElementById('timerDisplay');
+  disp.textContent = `${m}:${s}`;
+  disp.className = 'timer-big ' + (timerRunning ? (timerMode === 'pomodoro' ? 'running' : 'break') : '');
+  document.getElementById('timerLabel').textContent = timerRunning
+    ? (timerMode === 'pomodoro' ? '🧠 MODO ATAQUE' : '☕ DESCANSANDO')
+    : 'LISTO PARA ATACAR';
+  document.getElementById('timerSessionLabel').textContent = `Sesión ${timerSession} de 4`;
+  document.getElementById('playBtn').textContent = timerRunning ? '⏸' : '▶';
+  renderSessionDots();
+}
+
+function renderSessionDots() {
+  const c = document.getElementById('sessionDots');
+  c.innerHTML = '';
+  for (let i=0;i<4;i++) {
+    const d = document.createElement('div');
+    d.className = 'session-dot' + (i < timerSession-1 ? ' done' : '');
+    c.appendChild(d);
+  }
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+  } else {
+    timerRunning = true;
+    timerInterval = setInterval(() => {
+      timerLeft--;
+      if (timerLeft <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        onTimerEnd();
+        return;
+      }
+      updateTimerDisplay();
+    }, 1000);
+  }
+  updateTimerDisplay();
+}
+
+function onTimerEnd() {
+  if (timerMode === 'pomodoro') {
+    state.focus.todayPomodoros++;
+    state.focus.todayMinutes += 25;
+    state.focus.weekPomodoros++;
+    saveState(state);
+    updateFocusStats();
+    timerSession = timerSession >= 4 ? 1 : timerSession+1;
+    setTimerMode(timerSession === 1 ? 'long' : 'short');
+  } else {
+    setTimerMode('pomodoro');
+  }
+  // Browser notification
+  if (Notification.permission === 'granted') {
+    new Notification('VILLAIN ARC', {
+      body: timerMode === 'pomodoro' ? '⏱ ¡Pomodoro completado! Descansa.' : '⚡ Tiempo de atacar.',
+      icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">⚡</text></svg>'
+    });
+  }
+  updateTimerDisplay();
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerLeft = TIMER_MODES[timerMode];
+  updateTimerDisplay();
+}
+
+function skipTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  onTimerEnd();
+}
+
+function cycleTask() {
+  const focusTasks = BLOCKS.filter(b => b.type === 'focus');
+  currentTaskIdx = (currentTaskIdx + 1) % focusTasks.length;
+  document.getElementById('focusTask').textContent = focusTasks[currentTaskIdx].name;
+}
+
+function updateFocusStats() {
+  document.getElementById('statTodayPomodoros').textContent = state.focus.todayPomodoros;
+  document.getElementById('statTodayMinutes').textContent = state.focus.todayMinutes;
+  document.getElementById('statWeekPomodoros').textContent = state.focus.weekPomodoros;
+  document.getElementById('statLongestStreak').textContent = state.streak.max;
+}
+
+// ═══════════════════════════════════════════════
+// SCREEN 2: STREAK
+// ═══════════════════════════════════════════════
+function renderStreak() {
+  document.getElementById('streakNum').textContent = state.streak.count;
+  document.getElementById('streakMax').textContent = `Mejor racha: ${state.streak.max} días 🏆`;
+
+  // Week grid
+  const grid = document.getElementById('weekGrid');
+  grid.innerHTML = '';
+  const days = ['L','M','X','J','V','S','D'];
+  const today = new Date();
+  for (let i=6; i>=0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    const isToday = key === todayKey;
+    const isDone = state.days[key] && Object.keys(state.days[key].blocks||{}).length >= 6;
+    const cell = document.createElement('div');
+    const dayName = days[(d.getDay()+6)%7];
+    cell.className = `week-cell ${isDone ? 'done' : ''} ${isToday ? 'today' : ''}`;
+    cell.innerHTML = `<span class="week-cell-day">${dayName}</span><div class="week-cell-dot"></div>`;
+    grid.appendChild(cell);
+  }
+
+  // Pillar streaks
+  const container = document.getElementById('pillarStreaks');
+  container.innerHTML = '';
+  PILLARS.forEach(p => {
+    const streak = state.pillars[p.id]?.streak || 0;
+    const row = document.createElement('div');
+    row.className = 'pillar-row';
+    row.innerHTML = `
+      <span class="pillar-row-emoji">${p.emoji}</span>
+      <div class="pillar-row-info">
+        <div class="pillar-row-name">${p.name}</div>
+        <div class="pillar-row-streak">${streak > 0 ? `${streak} días consecutivos` : 'Sin racha activa'}</div>
+      </div>
+      <div class="pillar-row-num ${streak > 0 ? 'fire' : 'cold'}">${streak}</div>
+    `;
+    row.addEventListener('click', () => incrementPillar(p.id));
+    container.appendChild(row);
+  });
+}
+
+function markTodayDone() {
+  const last = state.streak.lastDate;
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yKey = yesterday.toISOString().slice(0,10);
+  if (last === todayKey) { alert('Ya marcaste hoy ✓'); return; }
+  if (last === yKey || !last) {
+    state.streak.count++;
+  } else {
+    state.streak.count = 1;
+  }
+  state.streak.max = Math.max(state.streak.max, state.streak.count);
+  state.streak.lastDate = todayKey;
+  saveState(state);
+  document.getElementById('headerStreak').textContent = state.streak.count;
+  renderStreak();
+  const btn = document.querySelector('#screen2 .btn-primary');
+  btn.textContent = '✓ COMPLETADO — ' + state.streak.count + ' DÍAS 🔥';
+  btn.style.background = 'var(--green)';
+  setTimeout(() => { btn.textContent = '✓ MARCAR HOY COMO COMPLETADO'; btn.style.background = ''; }, 2000);
+}
+
+function incrementPillar(id) {
+  if (!state.pillars[id]) state.pillars[id] = { streak:0, last:null };
+  const p = state.pillars[id];
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yKey = yesterday.toISOString().slice(0,10);
+  if (p.last === todayKey) return;
+  p.streak = (p.last === yKey || !p.last) ? p.streak+1 : 1;
+  p.last = todayKey;
+  saveState(state);
+  renderStreak();
+}
+
+function resetStreakConfirm() {
+  if (confirm('¿Resetear la racha? Esto no se puede deshacer.')) {
+    state.streak.count = 0;
+    state.streak.lastDate = null;
+    saveState(state);
+    document.getElementById('headerStreak').textContent = 0;
+    renderStreak();
+  }
+}
+
+// ═══════════════════════════════════════════════
+// SCREEN 3: DIET
+// ═══════════════════════════════════════════════
+function renderDiet() {
+  const day = state.days[todayKey];
+  const meals = day.meals || {};
+
+  let totalKcal=0, totalProt=0, totalCarb=0, totalFat=0;
+  MEALS.forEach(m => {
+    if (meals[m.name]) {
+      totalKcal += m.kcal; totalProt += m.prot;
+      totalCarb += m.carb; totalFat += m.fat;
+    }
+  });
+
+  const goal = 2200, protGoal=160, carbGoal=220, fatGoal=65;
+  document.getElementById('kcalConsumed').textContent = totalKcal;
+  document.getElementById('kcalLeft').textContent = Math.max(0, goal-totalKcal);
+  document.getElementById('barProt').style.width = Math.min(100, totalProt/protGoal*100)+'%';
+  document.getElementById('barCarb').style.width = Math.min(100, totalCarb/carbGoal*100)+'%';
+  document.getElementById('barFat').style.width = Math.min(100, totalFat/fatGoal*100)+'%';
+  document.getElementById('valProt').textContent = `${totalProt}/${protGoal}g`;
+  document.getElementById('valCarb').textContent = `${totalCarb}/${carbGoal}g`;
+  document.getElementById('valFat').textContent = `${totalFat}/${fatGoal}g`;
+
+  // Water
+  const water = day.water || 0;
+  document.getElementById('waterCount').textContent = water;
+  const drops = document.getElementById('waterDrops');
+  drops.innerHTML = '';
+  for (let i=0; i<8; i++) {
+    const d = document.createElement('div');
+    d.className = 'drop' + (i < water ? ' filled' : '');
+    d.textContent = '💧';
+    d.addEventListener('click', () => { day.water = i < water ? i : i+1; saveState(state); renderDiet(); });
+    drops.appendChild(d);
+  }
+
+  // Meals
+  const list = document.getElementById('mealList');
+  list.innerHTML = '';
+  MEALS.forEach(m => {
+    const logged = !!meals[m.name];
+    const card = document.createElement('div');
+    card.className = 'meal-card';
+    card.style.borderLeft = logged ? '3px solid var(--green)' : '3px solid var(--muted)';
+    card.innerHTML = `
+      <div class="meal-header">
+        <div class="meal-name">${m.emoji} ${m.name}</div>
+        <div class="meal-kcal" style="color:${logged ? 'var(--green)' : 'var(--amber)'};">
+          ${logged ? '✓' : ''} ${m.kcal} kcal
+        </div>
+      </div>
+      <div class="meal-macros">
+        <div class="meal-macro">Prot <span>${m.prot}g</span></div>
+        <div class="meal-macro">Carb <span>${m.carb}g</span></div>
+        <div class="meal-macro">Grasa <span>${m.fat}g</span></div>
+      </div>
+      <button class="log-btn" style="background:${logged ? 'var(--muted)' : 'var(--red)'};">
+        ${logged ? '✓ REGISTRADA' : 'REGISTRAR COMIDA'}
+      </button>
+    `;
+    card.querySelector('.log-btn').addEventListener('click', () => {
+      day.meals[m.name] = !logged;
+      saveState(state);
+      renderDiet();
+    });
+    list.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// SCREEN 4: SETTINGS
+// ═══════════════════════════════════════════════
+function renderSettings() {
+  // Notif status
+  const perm = Notification?.permission || 'default';
+  const statusIcon = perm === 'granted' ? '✅' : perm === 'denied' ? '❌' : '🔔';
+  const statusTitle = perm === 'granted' ? 'Notificaciones activadas' : perm === 'denied' ? 'Notificaciones bloqueadas' : 'Notificaciones desactivadas';
+  const statusDesc = perm === 'granted'
+    ? 'Recibirás avisos para cada bloque del día. Configura cuáles quieres abajo.'
+    : perm === 'denied'
+    ? 'Has bloqueado las notificaciones. Ve a ajustes del navegador para activarlas.'
+    : 'Activa las notificaciones para recibir avisos de cada bloque del día.';
+  document.getElementById('notifStatus').querySelector('.notif-status-icon').textContent = statusIcon;
+  document.getElementById('notifStatusTitle').textContent = statusTitle;
+  document.getElementById('notifStatusDesc').textContent = statusDesc;
+  document.getElementById('notifBtn').textContent = perm === 'granted' ? '✓ NOTIFICACIONES ACTIVAS' : 'ACTIVAR NOTIFICACIONES';
+  document.getElementById('notifBtn').style.background = perm === 'granted' ? 'var(--green)' : 'var(--red)';
+  document.getElementById('notifBtn').style.color = perm === 'granted' ? '#000' : '#000';
+
+  // Toggles
+  const toggles = document.getElementById('notifToggles');
+  toggles.innerHTML = '';
+  NOTIF_REMINDERS.forEach(n => {
+    const on = state.notifs[n.id];
+    const row = document.createElement('div');
+    row.className = 'settings-row';
+    row.innerHTML = `
+      <div class="settings-info">
+        <div class="settings-label">${n.label}</div>
+        <div class="settings-sub">${n.time}</div>
+      </div>
+      <button class="toggle ${on ? 'on' : ''}" data-id="${n.id}"></button>
+    `;
+    row.querySelector('.toggle').addEventListener('click', function() {
+      state.notifs[n.id] = !state.notifs[n.id];
+      saveState(state);
+      this.classList.toggle('on');
+    });
+    toggles.appendChild(row);
+  });
+
+  // Laws
+  const laws = document.getElementById('lawsList');
+  laws.innerHTML = '';
+  LAWS.forEach(l => {
+    const el = document.createElement('div');
+    el.className = 'law-mini';
+    el.innerHTML = `<span class="law-mini-num">${l.num}</span><span class="law-mini-text">${l.text}</span>`;
+    laws.appendChild(el);
+  });
+}
+
+async function requestNotifications() {
+  if (!('Notification' in window)) { alert('Tu navegador no soporta notificaciones.'); return; }
+  if (Notification.permission === 'granted') { scheduleNotifications(); return; }
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    scheduleNotifications();
+    renderSettings();
+  } else {
+    renderSettings();
+  }
+}
+
+function scheduleNotifications() {
+  // Show a test notification
+  new Notification('VILLAIN ARC ⚡', {
+    body: 'Notificaciones activadas. El arco de villano comienza.',
+  });
+  renderSettings();
+}
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function resetDay() {
+  if (confirm('¿Resetear los bloques de hoy?')) {
+    state.days[todayKey] = { blocks:{}, meals:{}, water:0 };
+    saveState(state);
+    if (currentTab === 0) renderToday();
+    if (currentTab === 3) renderDiet();
+  }
+}
+
+function hardReset() {
+  if (confirm('¿Borrar TODOS los datos? Esto no se puede deshacer.')) {
+    localStorage.removeItem('villainArcState');
+    location.reload();
+  }
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+initHeader();
+renderToday();
+updateTimerDisplay();
+updateFocusStats();
+// Set first focus task
+const focusTasks = BLOCKS.filter(b => b.type === 'focus');
+if (focusTasks.length) document.getElementById('focusTask').textContent = focusTasks[0].name;
+</script>
+</body>
+</html>
